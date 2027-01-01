@@ -136,6 +136,23 @@ Exactly one of `world_url` or `world_text` must be provided. `main_func` is alwa
 
 ---
 
+## Sealed Programs
+
+A notebook can carry a program without showing its source, for example a reference
+solution used to animate a goal:
+
+```python
+from stanfordkarel.sealed_program import seal_program, run_sealed_program
+
+token = seal_program(source_code)          # done when the notebook is authored
+run_sealed_program(token, world_text=...)  # in the notebook: animates the program
+```
+
+`load_sealed_main(token)` returns the program's `main` function instead. Sealing is
+obfuscation, not security: anyone determined can recover the source.
+
+---
+
 ## World File Format
 
 World files (`.w`) are plain text, one directive per line:
