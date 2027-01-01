@@ -46,7 +46,7 @@ import re
 import sys
 from enum import Enum, unique
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, override
 
 INFINITY = -1
 COLOR_MAP = {
@@ -98,16 +98,16 @@ class KarelWorld:
         self.walls: set[Wall] = set()
 
         # Dimensions of the world
-        self.num_streets = 1
-        self.num_avenues = 1
+        self.num_streets: int = 1
+        self.num_avenues: int = 1
 
         # Initial Karel state saved to enable world reset
-        self.karel_start_location = (1, 1)
-        self.karel_start_direction = Direction.EAST
-        self.karel_start_beeper_count = 0
+        self.karel_start_location: tuple[int, int] = (1, 1)
+        self.karel_start_direction: Direction = Direction.EAST
+        self.karel_start_beeper_count: int = 0
 
         # Initial speed slider setting
-        self.init_speed = INIT_SPEED
+        self.init_speed: int = INIT_SPEED
 
         # If a world file has been specified, load world details from the file
         if self.world_file:
@@ -116,6 +116,7 @@ class KarelWorld:
         # Save initial beeper state to enable world reset
         self.init_beepers = copy.deepcopy(self.beepers)
 
+    @override
     def __eq__(self, other: object) -> bool:
         if isinstance(other, KarelWorld):
             return (
@@ -127,6 +128,7 @@ class KarelWorld:
             )
         return NotImplemented
 
+    @override
     def __hash__(self) -> int:
         return 0
 
@@ -344,7 +346,7 @@ class KarelWorld:
         """Reloads world using constructor."""
         # TODO: To fix this, we need to figure out why the constructor does not reset
         # everything. Use New World to test.
-        self.__init__(filename)  # type: ignore[misc]
+        self.__init__("" if filename is None else filename)
 
     def save_to_file(self, filepath: Path) -> None:
         # First, output dimensions of world
@@ -393,6 +395,7 @@ class Direction(Enum):
             return self.value < other.value
         return NotImplemented
 
+    @override
     def __repr__(self) -> str:
         return str(self.value)
 

@@ -21,7 +21,7 @@ from time import sleep
 from tkinter.filedialog import askopenfilename
 from tkinter.messagebox import showwarning
 from types import FrameType, ModuleType
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, override
 
 from .didyoumean import add_did_you_mean
 from .karel_canvas import DEFAULT_ICON, LIGHT_GREY, PAD_X, PAD_Y, KarelCanvas
@@ -66,8 +66,9 @@ class StudentCode:
             module_loader.exec_module(mod)
             # Go through attributes to find imported modules
             for name in dir(mod):
-                module = cast("StudentModule", getattr(mod, name))
-                if isinstance(module, ModuleType):
+                attr = getattr(mod, name)
+                if isinstance(attr, ModuleType):
+                    module = cast("StudentModule", attr)
                     assert module.__file__ is not None
                     code_file_path = Path(module.__file__)
                     # Only execute modules outside of this directory
@@ -90,6 +91,7 @@ class StudentCode:
                 "Couldn't find the main() function. Are you sure you have one?"
             )
 
+    @override
     def __repr__(self) -> str:
         return "\n".join([inspect.getsource(mod) for mod in self.mods])
 
@@ -222,7 +224,7 @@ class KarelApplication(tk.Frame):
         path = Path(__file__).absolute().parent / "icon.png"
         try:
             img = tk.Image("photo", file=path)
-            self.master.tk.call("wm", "iconphoto", self.master._w, img)  # type: ignore[attr-defined] # noqa: SLF001
+            self.master.tk.call("wm", "iconphoto", str(self.master), img)
         except tk.TclError:
             print(f"Warning: invalid icon.png: {path}")
 
@@ -239,7 +241,7 @@ class KarelApplication(tk.Frame):
         iconmenu.add_command(label="Simple", command=lambda: self.set_icon("simple"))
 
         self.bind_all("<Command-w>", lambda _: self.quit())
-        self.master.config(menu=menubar)  # type: ignore[attr-defined]
+        self.master["menu"] = menubar
 
     def create_slider(self) -> None:
         """

@@ -10,7 +10,7 @@ Email: tyep@cs.stanford.edu
 from __future__ import annotations
 
 from enum import Enum, unique
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from .karel_world import Direction, KarelWorld
 
@@ -30,6 +30,7 @@ class Tile:
         self.beepers = 0
         self.color = ""
 
+    @override
     def __repr__(self) -> str:
         result = ""
         if self.value == "K" and self.beepers > 0:
@@ -68,6 +69,7 @@ class AsciiKarelWorld:
         self.num_streets = num_sts
         self.num_avenues = num_aves
 
+    @override
     def __repr__(self) -> str:
         avenue_widths = HORIZONTAL * ((CHAR_WIDTH + 1) * self.num_avenues + 1)
         result = f"┌{avenue_widths}┐\n"
@@ -190,7 +192,8 @@ def compare_output(first: Any, second: Any) -> str:
     def symmetric_difference(
         a: BEEPER_COORDS, b: BEEPER_COORDS
     ) -> tuple[BEEPER_COORDS, BEEPER_COORDS]:
-        extra_a, extra_b = {}, {}
+        extra_a: BEEPER_COORDS = {}
+        extra_b: BEEPER_COORDS = {}
         for k in a:
             if k not in b:
                 extra_a[k] = a[k]

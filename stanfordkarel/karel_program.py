@@ -19,6 +19,8 @@ Date of Creation: 10/1/2019
 
 from __future__ import annotations
 
+from typing import override
+
 from .karel_ascii import AsciiKarelWorld, compare_output
 from .karel_world import COLOR_MAP, INFINITY, Direction, KarelWorld
 
@@ -60,19 +62,24 @@ class KarelProgram:
         Returns: None
         """
         self.world = KarelWorld(world_file)
+        self.avenue: int
+        self.street: int
         self.avenue, self.street = self.world.karel_start_location
-        self.direction = self.world.karel_start_direction
-        self.num_beepers = self.world.karel_start_beeper_count
+        self.direction: Direction = self.world.karel_start_direction
+        self.num_beepers: int = self.world.karel_start_beeper_count
 
+    @override
     def __repr__(self) -> str:
         """Creates a Karel World in ASCII Art!"""
         return str(AsciiKarelWorld(self.world, self.street, self.avenue))
 
+    @override
     def __eq__(self, other: object) -> bool:
         if isinstance(other, KarelProgram):
             return self.__dict__ == other.__dict__
         return NotImplemented
 
+    @override
     def __hash__(self) -> int:
         return 0
 
@@ -384,7 +391,7 @@ class KarelProgram:
             color (str) - The color string specifying which color to paint the corner
         Returns: None
         """
-        if color is not None and color not in COLOR_MAP:
+        if color not in COLOR_MAP:
             raise KarelException(
                 self.avenue,
                 self.street,
@@ -421,6 +428,7 @@ class KarelException(Exception):  # noqa: N818
         self.direction = direction.value.capitalize()
         self.message = message
 
+    @override
     def __str__(self) -> str:
         return (
             f"Karel crashed while on avenue {self.avenue} and street {self.street}, "

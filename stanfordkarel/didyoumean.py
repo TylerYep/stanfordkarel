@@ -13,11 +13,14 @@ from __future__ import annotations
 import difflib
 import itertools
 import re
-from typing import TYPE_CHECKING, Any
+from collections.abc import Callable, Iterable
+from typing import TYPE_CHECKING, Any, TypeVar
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Iterator
     from types import FrameType, TracebackType
+
+F = TypeVar("F", bound=Callable[..., Iterable[str]])
 
 # To be used in `get_suggestions_for_exception`.
 SUGGESTION_FUNCTIONS: dict[Any, list[Any]] = {}
@@ -58,7 +61,7 @@ def get_objects_in_frame(frame: FrameType) -> dict[str, list[str]]:
 
 def register_suggestion_for(
     error_type: type[Exception], regex: str | None
-) -> Callable[..., Any]:
+) -> Callable[[F], F]:
     """Decorator to register a function to be called to get suggestions.
 
     Parameters correspond to the fact that the registration is done for a
@@ -75,15 +78,16 @@ def register_suggestion_for(
      - groups: Groups from the error message matched by the error message.
     """
 
-    def internal_decorator(func: Callable[..., list[str]]) -> Callable[..., Any]:
-        def registered_function(value: Exception, frame: FrameType) -> list[str]:
+    def internal_decorator(func: F) -> F:
+        def registered_function(value: Exception, frame: FrameType) -> Iterable[str]:
             if regex is None:
                 return func(value, frame, [])
             error_msg = value.args[0]
             match = re.match(regex, error_msg)
             if match:
                 return func(value, frame, match.groups())
-            return []
+            no_suggestions: list[str] = []
+            return no_suggestions
 
         SUGGESTION_FUNCTIONS.setdefault(error_type, []).append(registered_function)
         return func  # return original function

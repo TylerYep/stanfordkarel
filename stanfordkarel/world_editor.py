@@ -82,7 +82,7 @@ class WorldBuilderApplication(tk.Frame):
         path = Path(__file__).absolute().parent / "icon.png"
         try:
             img = tk.Image("photo", file=path)
-            self.master.tk.call("wm", "iconphoto", self.master._w, img)  # type: ignore[attr-defined] # noqa: SLF001
+            self.master.tk.call("wm", "iconphoto", str(self.master), img)
         except tk.TclError:
             print(f"Warning: invalid icon.png: {path}")
 
@@ -107,7 +107,7 @@ class WorldBuilderApplication(tk.Frame):
             maxvalue=MAX_DIMENSIONS,
         )
 
-        if not num_avenues:
+        if num_avenues is None:
             if default:
                 num_avenues = DEFAULT_SIZE
             else:
@@ -121,7 +121,7 @@ class WorldBuilderApplication(tk.Frame):
             minvalue=MIN_DIMENSIONS,
             maxvalue=MAX_DIMENSIONS,
         )
-        if not num_streets:
+        if num_streets is None:
             if default:
                 num_streets = DEFAULT_SIZE
             else:
@@ -213,9 +213,7 @@ class WorldBuilderApplication(tk.Frame):
 
         self.karel_direction_var = tk.StringVar()
         self.karel_direction_var.set(self.karel.direction.value)
-        self.karel_direction_var.trace(  # type: ignore[no-untyped-call]
-            "w", self.update_karel_direction
-        )
+        self.karel_direction_var.trace_add("write", self.update_karel_direction)
 
         dir_label = tk.Label(
             self.dir_radio_frame, text="Karel Direction: ", bg=LIGHT_GREY
@@ -258,9 +256,7 @@ class WorldBuilderApplication(tk.Frame):
 
         self.beeper_bag_var = tk.IntVar()
         self.beeper_bag_var.set(self.karel.num_beepers)
-        self.beeper_bag_var.trace(  # type: ignore[no-untyped-call]
-            "w", self.update_karel_num_beepers
-        )
+        self.beeper_bag_var.trace_add("write", self.update_karel_num_beepers)
 
         beeper_bag_label = tk.Label(
             self.beeper_bag_radio_frame, text="Beeper Bag: ", bg=LIGHT_GREY

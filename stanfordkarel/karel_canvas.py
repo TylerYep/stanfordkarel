@@ -82,6 +82,13 @@ class KarelCanvas(tk.Canvas):
         self.world = world
         self.karel = karel
         self.icon = DEFAULT_ICON
+        self.cell_size = 0.0
+        self.boundary_height = 0.0
+        self.boundary_width = 0.0
+        self.left_x = 0.0
+        self.top_y = 0.0
+        self.right_x = 0.0
+        self.bottom_y = 0.0
         self.draw_world()
         self.draw_karel()
 
@@ -344,7 +351,7 @@ class KarelCanvas(tk.Canvas):
     def generate_external_karel_points(
         self, x: float, y: float, center: tuple[float, float], direction: float
     ) -> list[float]:
-        outer_points = []
+        outer_points: list[float] = []
 
         # Top-left point (referred to as origin) of Karel's body
         outer_points += [x, y]

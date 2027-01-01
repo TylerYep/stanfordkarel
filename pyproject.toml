@@ -20,12 +20,12 @@ requires-python = ">=3.8"
 
 [dependency-groups]
 dev = [
-    "mypy",
     "pre-commit",
     "pytest",
     "pytest-cov",
     "pytest-timeout",
     "ruff",
+    "ty",
     "types-setuptools",
 ]
 
@@ -48,31 +48,6 @@ include-package-data = true
 stanfordkarel = [
     "py.typed",
 ]
-
-[tool.mypy]
-strict = true
-warn_unreachable = true
-disallow_any_unimported = true
-extra_checks = true
-enable_error_code = "ignore-without-code"
-
-[[tool.mypy.overrides]]
-module = [
-    "problems.*",
-]
-ignore_errors = true
-
-[[tool.mypy.overrides]]
-module = [
-    "solutions.*",
-]
-ignore_errors = true
-
-[[tool.mypy.overrides]]
-module = [
-    "tests.programs.*",
-]
-ignore_errors = true
 
 [tool.ruff]
 target-version = "py313"
@@ -112,3 +87,15 @@ lint.ignore = [
 	"RUF001", # String contains ambiguous `❯`
 	"RUF003", # Comment contains ambiguous `–` (EN DASH).
 ]
+
+[tool.ty.rules]
+all = "error"
+
+[tool.ty.analysis]
+return-type-inference = "always"
+strict-generic-narrowing = true
+strict-equality-semantics = true
+respect-type-ignore-comments = true
+
+[tool.ty.environment]
+python-version = "3.13"
